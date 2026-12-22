@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db, resetDb } from "../src/db";
-import { computeTotals, isPriceLockActive } from "../src/lib/pricing";
+import { computeTotals, isPriceLockActive, lastSinglePenDispatch } from "../src/lib/pricing";
+import type { Order } from "../src/types";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = new Date("2027-01-20T10:00:00Z");
@@ -52,5 +53,29 @@ describe("computeTotals", () => {
     );
     expect(t.vat).toBe("2.00");
     expect(t.total).toBe("16.99");
+  });
+});
+
+// Builds a single-pen order so each test only sets what it cares about
+const penOrder = (id: number, dispatchedAt: Date | null): Order => ({
+  id,
+  userId: "u_alice",
+  status: dispatchedAt ? "dispatched" : "paid",
+  lines: [{ productId: 1, quantity: 1, unitPrice: "149.00" }],
+  subtotal: "149.00",
+  vat: "0.00",
+  delivery: "4.99",
+  total: "153.99",
+  createdAt: new Date("2027-01-01T10:00:00Z"),
+  dispatchedAt,
+  paymentId: `pay_${id}`,
+});
+
+describe("lastSinglePenDispatch", () => {
+  it("uses the most recent dispatch, not the first one found", () => {
+    const january = new Date("2027-01-05T10:00:00Z");
+    const march = new Date("2027-03-05T10:00:00Z");
+    const orders = [penOrder(1, january), penOrder(2, march), penOrder(3, null)];
+    expect(lastSinglePenDispatch(orders, db.products)).toEqual(march);
   });
 });
