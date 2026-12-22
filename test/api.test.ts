@@ -11,6 +11,9 @@ const post = (path: string, body: unknown, headers: Record<string, string> = {})
     body: JSON.stringify(body),
   });
 
+const placeOrder = (userId: string) =>
+  post("/orders", { lines: [{ productId: 1, quantity: 1 }] }, { "x-user-id": userId });
+
 describe("API", () => {
   it("lists products", async () => {
     const res = await app.request("/products");
@@ -43,5 +46,13 @@ describe("API", () => {
       { "x-user-id": "u_alice" },
     );
     expect(res.status).toBe(400);
+  });
+
+  it("only lets customers view their own orders", async () => { // don't reveal whether the order exists or not, just that it is not theirs
+    await placeOrder("u_alice");
+    const own = await app.request("/orders/1", { headers: { "x-user-id": "u_alice" } });
+    const other = await app.request("/orders/1", { headers: { "x-user-id": "u_bob" } });
+    expect(own.status).toBe(200);
+    expect(other.status).toBe(404);
   });
 });

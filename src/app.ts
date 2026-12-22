@@ -91,7 +91,7 @@ app.post("/orders", async (c) => {
 // View one order
 app.get("/orders/:id", (c) => {
   const id = Number(c.req.param("id"));
-  const order = db.orders.find((o) => o.id === id);
+  const order = db.orders.find((o) => o.id === id && o.userId === c.get("userId")); // Same 404 whether the order is missing or someone elses order, I don't reveal it exists
   if (!order) return c.json({ error: "Not found" }, 404);
   return c.json({ data: order });
 });
