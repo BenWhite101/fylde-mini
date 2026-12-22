@@ -45,7 +45,7 @@ const createOrderSchema = z.object({
     .array(
       z.object({
         productId: z.number(),
-        quantity: z.number(),
+        quantity: z.number().int().positive(), // whole numbers from 1 up, so no negative totals
       }),
     )
     .min(1),

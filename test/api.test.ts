@@ -86,4 +86,14 @@ describe("API", () => {
     await pay(1, "pay_1");
     expect(db.orders[0]!.status).toBe("dispatched");
   });
+
+  // QTY tests
+  it.each([0, -1, 1.5])("rejects a quantity of %s", async (quantity) => {
+    const res = await post(
+      "/orders",
+      { lines: [{ productId: 1, quantity }] },
+      { "x-user-id": "u_alice" },
+    );
+    expect(res.status).toBe(400);
+  });
 });
