@@ -115,12 +115,17 @@ app.post("/webhooks/payment", async (c) => {
   const order = db.orders.find((o) => o.id === parsed.data.orderId);
   if (!order) return c.json({ error: "Not found" }, 404);
 
-  if (parsed.data.status === "paid") {
+  if (parsed.data.status === "paid" && order.status === "pending") {
+    // Must run before paymentId is set below, or this order would count itself
+    const isFirstPaidOrder = !db.orders.some(
+      (o) => o.userId === order.userId && o.paymentId !== null,
+    );
+
     order.status = "paid";
     order.paymentId = parsed.data.paymentId;
 
     const customer = db.users.find((u) => u.id === order.userId);
-    if (customer?.referredBy) {
+    if (isFirstPaidOrder && customer?.referredBy) {
       const referrer = db.users.find((u) => u.id === customer.referredBy);
       if (referrer) {
         referrer.credit = (Number(referrer.credit) + REFERRAL_REWARD).toFixed(2);
