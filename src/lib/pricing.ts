@@ -36,7 +36,7 @@ export function isPriceLockActive(
   const daysSince = Math.floor(
     (now.getTime() - lastDispatch.getTime()) / DAY_MS,
   );
-  return daysSince <= PRICE_LOCK_DAYS;
+  return daysSince < PRICE_LOCK_DAYS; // Use < not <= // floor() turns 25d 1h into 25, so <= kept the lock on for almost 26 days
 }
 
 /** The price a customer pays for one unit of `product` right now. */
@@ -80,6 +80,6 @@ export function computeTotals(
     subtotal: subtotal.toFixed(2),
     vat: vat.toFixed(2),
     delivery,
-    total: total.toFixed(2), // .toFixed(2) I've added here to render the proice properly at 2 decimal places
+    total: total.toFixed(2), // .toFixed(2) I've added here to render the price properly at 2 decimal places
   };
 }
