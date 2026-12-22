@@ -71,13 +71,15 @@ export function computeTotals(
     if (!product) throw new Error(`Unknown product ${line.productId}`);
     const lineTotal = Number(line.unitPrice) * line.quantity;
     subtotal += lineTotal;
-    vat += (lineTotal * product.vatRate) / 100;
+    vat += (lineTotal * product.vatRate) / (100 + product.vatRate); // Prices already include VAT, so extract it from total
   }
-  const total = subtotal + delivery;
+
+  const total = subtotal + Number(delivery); // I've set delivery to a number as it was previously a string
+
   return {
     subtotal: subtotal.toFixed(2),
     vat: vat.toFixed(2),
     delivery,
-    total: String(total),
+    total: total.toFixed(2), // .toFixed(2) I've added here to render the proice properly at 2 decimal places
   };
 }
